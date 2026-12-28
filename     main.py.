@@ -1,0 +1,66 @@
+import os
+from telegram import Update, ReplyKeyboardMarkup
+from telegram.ext import (
+    Application, CommandHandler,
+    MessageHandler, ContextTypes, filters
+)
+
+TOKEN = os.getenv("BOT_TOKEN")
+
+menu = [
+    ["⭐ Купить звёзды"],
+    ["💰 Прайс-лист", "📦 Мои заказы"],
+    ["👨‍💻 Поддержка"]
+]
+
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text(
+        "⭐ Добро пожаловать в TONI SHOP!\n\n"
+        "Магазин Telegram Stars.",
+        reply_markup=ReplyKeyboardMarkup(
+            menu, resize_keyboard=True
+        )
+    )
+
+async def buttons(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    text = update.message.text
+
+    if text == "⭐ Купить звёзды":
+        await update.message.reply_text(
+            "Выберите количество звёзд:\n"
+            "⭐ 50 Stars\n"
+            "⭐ 100 Stars\n"
+            "⭐ 250 Stars\n"
+            "⭐ 500 Stars\n\n"
+            "Для заказа напишите в поддержку."
+        )
+
+    elif text == "💰 Прайс-лист":
+        await update.message.reply_text(
+            "⭐ TONI SHOP — ПРАЙС\n\n"
+            "Цены скоро появятся."
+        )
+
+    elif text == "📦 Мои заказы":
+        await update.message.reply_text(
+            "У вас пока нет заказов."
+        )
+
+    elif text == "👨‍💻 Поддержка":
+        await update.message.reply_text(
+            "По вопросам заказа обращайтесь в поддержку."
+        )
+
+async def main():
+    app = Application.builder().token(TOKEN).build()
+    app.add_handler(CommandHandler("start", start))
+    app.add_handler(MessageHandler(filters.TEXT, buttons))
+    print("TONI SHOP запущен!")
+    await app.initialize()
+    await app.start()
+    await app.updater.start_polling()
+    await app.updater.idle()
+
+if __name__ == "__main__":
+    import asyncio
+    asyncio.run(main()) 
